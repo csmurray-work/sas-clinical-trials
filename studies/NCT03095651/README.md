@@ -1,6 +1,6 @@
-# ClinicalTrials.gov endpoint extraction · NCT03095651
+# Diabetes Trial Reporting · NCT03095651
 
-My original type 2 diabetes project simulated glucose, insulin and metformin in gastrointestinal and plasma compartments. I kept those simulation outputs separate from the clinical study below. This folder preserves the registry analysis from my earlier glucose-insulin-model repository. The larger SAS study analysis is at [the repository root](../../README.md).
+[SAS analysis](#sas-analysis) · [Python extraction](extract.py) · [Methods](METHODS.md)
 
 ## Day 12 glucose infusion rate
 
@@ -21,6 +21,7 @@ I compared the outcome record in my project JSON with the public results posted 
 ```sh
 cd studies/NCT03095651
 curl -fL https://clinicaltrials.gov/api/v2/studies/NCT03095651 -o study.json
+python verify.py study.json
 python extract.py study.json > current.csv
 diff -u gir.csv current.csv
 ```
@@ -28,3 +29,17 @@ diff -u gir.csv current.csv
 The [extractor](extract.py) joins counts and measurements by group ID. It stops if the study, endpoint definition or group alignment changes. Differences should be reviewed against the registry before updating the CSV.
 
 Source credit goes to the study investigators and sponsor listed in the [ClinicalTrials.gov record](https://clinicaltrials.gov/study/NCT03095651). I used the public aggregate results only.
+
+## SAS analysis
+
+The trial reported safety outcomes for 33 participants and a Day 12 maximal glucose infusion rate for 32. I traced the difference to one group with seven exposed participants and six included in the endpoint. Two groups had no randomized participants, so I leave their means blank.
+
+[Eight original arm summaries](outcomes.csv) · [Definitions and source checks](METHODS.md) · [Published results](https://clinicaltrials.gov/study/NCT03095651?tab=results)
+
+| Run order | Purpose |
+|---|---|
+| [01 · Populations](01_disposition.sas) | Read the aggregate CSV and reconcile unique arms and denominators. |
+| [02 · Endpoint](02_endpoint.sas) | Display the Day 12 means and compare eligible and exposed counts. |
+| [03 · Safety](03_safety.sas) | Calculate participant percentages while preserving empty arms. |
+
+Use the [SAS Studio setup](../../docs/SAS-ENVIRONMENTS.md) and run [run_all.sas](../../run_all.sas) with the default settings.

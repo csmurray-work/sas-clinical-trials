@@ -9,7 +9,8 @@
 %mend;
 %require_file(&project_root/config.example.sas);
 %include "&project_root/config.example.sas";
-%let folder=&project_root;
+%let folder=&project_root/studies/NCT03095651;
+%let survival_dir=&project_root/studies/lung-cancer-survival;
 %put NOTE: Running clinical studies with &sysvlong;
 
 %macro run_studies;
@@ -22,8 +23,8 @@
   %require_file(&folder/02_endpoint.sas);
   %require_file(&folder/03_safety.sas);
   %if &include_survival %then %do;
-    %require_file(&folder/04_survival.sas);
-    %require_file(&folder/veteran.csv);
+    %require_file(&survival_dir/04_survival.sas);
+    %require_file(&survival_dir/veteran.csv);
     %require_file(&output_root);
     %if %sysfunc(fileexist(&output_root/landmarks.csv)) %then %do;
       %put ERROR: Choose a fresh output folder to preserve the previous landmarks.csv.;
@@ -34,6 +35,7 @@
   %include "&folder/02_endpoint.sas";
   %include "&folder/03_safety.sas";
   %if &include_survival %then %do;
+    %let folder=&survival_dir;
     %include "&folder/04_survival.sas";
   %end;
 %mend;
