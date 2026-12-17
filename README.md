@@ -1,8 +1,19 @@
 # Clinical study programming with SAS and Python
 
-I work in SAS OnDemand for Academics and SAS Viya for Academics, and I'm organizing these examples to run through SAS Studio in either environment. I use two public studies to investigate how analysis populations and follow-up affect reported results. All data here come from published records. I ran both studies in SAS OnDemand and checked the [eight exported survival estimates](results/ondemand/landmarks.csv) against Python. Viya validation is still pending.
+I use SAS to answer a question that comes up in every study I work through. Who is actually counted in each result?
 
-## Run in SAS Studio
+Start with [my synthetic motor-score trial](studies/SYN-MOTOR-001/). I use participant IDs to separate missed visits from repeated adverse events. The [diabetes study](#diabetes-study--nct03095651) and [survival analysis](#survival-analysis-with-public-follow-up-data) use public records.
+
+## SAS certifications
+
+| Credential | Where I use it |
+| --- | --- |
+| **SAS Certified Specialist: Base Programming Using SAS 9.4** | [Joining trial records and checking analysis populations](https://github.com/csmurray-work/sas-clinical-trials/tree/main/studies/SYN-MOTOR-001/) |
+| **SAS Certified Associate: Programming Fundamentals Using SAS 9.4** | [Checking study arms and participant counts](https://github.com/csmurray-work/sas-clinical-trials/blob/main/01_disposition.sas) |
+
+[View my credentials on Credly](https://www.credly.com/users/christophermurray)
+
+## Run the two public studies in SAS Studio
 
 Start with [the OnDemand and Viya setup guide](docs/SAS-ENVIRONMENTS.md). The [configuration template](config.example.sas) and [run script](run_all.sas) provide a consistent starting point for server-side file paths. The survival program requires SAS/STAT.
 
@@ -47,10 +58,3 @@ The SAS OnDemand export matched these Python reference results to the precision 
 ## Related Python endpoint extraction
 
 I also brought the Day 12 glucose infusion endpoint extraction from my earlier diabetes registry analysis into [`studies/NCT03095651/`](studies/NCT03095651/). The source [extractor](studies/NCT03095651/extract.py) and [group-level results](studies/NCT03095651/gir.csv) remain distinct from the SAS safety and disposition analysis above. They describe the same public study, so keeping them together makes it easier to compare methods without treating them as unrelated projects.
-
-## SAS certifications
-
-- SAS Certified Associate: Programming Fundamentals Using SAS 9.4
-- SAS Certified Specialist: Base Programming Using SAS 9.4
-
-[Credential profile](https://www.credly.com/users/christophermurray)
