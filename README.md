@@ -1,6 +1,6 @@
 # Clinical trial programming in SAS 9.4
 
-I’m working toward a role in biostatistics and clinical trial programming. I use two kinds of exercises here. Public follow-up data let me compare survival estimates across programs. Small invented records let me test exceptions that are easy to miss in a summary table.
+I’m working toward a role in biostatistics and clinical trial programming. The first question I ask when I see a study table is who got counted. I use public follow-up data to check survival estimates and a separate set of fictional records to practice disposition, visit selection and safety reporting.
 
 ## Historical trial · Survival and censoring
 
