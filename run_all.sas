@@ -1,26 +1,40 @@
-/* Portable SAS Studio entry point.
-   1. Upload the project files and the two public CSVs to SAS server storage.
-   2. Update project_root and output_root for the active environment.
-   3. Submit this program in SAS Studio. Inspect the log.
-   Uses Base SAS for registry summaries; PROC LIFETEST needs SAS/STAT. */
-%include "config.example.sas";
-%let folder=&project_root;
-
-%put NOTE: SAS version: &sysvlong;
-%put NOTE: Project root: &project_root;
-%put NOTE: Output root: &output_root;
+/* Set this one path to the server folder containing config.example.sas. */
+%let project_root=/replace/with/server/path;
 
 %macro require_file(path);
-  %if not %sysfunc(fileexist(&path)) %then %do;
-    %put ERROR: Required server-side file missing: &path;
+  %if not %sysfunc(fileexist(%superq(path))) %then %do;
+    %put ERROR: Missing file &path;
     %abort cancel;
   %end;
 %mend;
+%require_file(&project_root/config.example.sas);
+%include "&project_root/config.example.sas";
+%let folder=&project_root;
+%put NOTE: Running clinical studies with &sysvlong;
 
-%require_file(&project_root/outcomes.csv);
-%require_file(&project_root/veteran.csv);
-
-%include "&project_root/01_disposition.sas";
-%include "&project_root/02_endpoint.sas";
-%include "&project_root/03_safety.sas";
-%include "&project_root/04_survival.sas";
+%macro run_studies;
+  %if &include_survival ne 0 and &include_survival ne 1 %then %do;
+    %put ERROR: Set include_survival to 0 or 1.;
+    %abort cancel;
+  %end;
+  %require_file(&folder/outcomes.csv);
+  %require_file(&folder/01_disposition.sas);
+  %require_file(&folder/02_endpoint.sas);
+  %require_file(&folder/03_safety.sas);
+  %if &include_survival %then %do;
+    %require_file(&folder/04_survival.sas);
+    %require_file(&folder/veteran.csv);
+    %require_file(&output_root);
+    %if %sysfunc(fileexist(&output_root/landmarks.csv)) %then %do;
+      %put ERROR: Choose a fresh output folder to preserve the previous landmarks.csv.;
+      %abort cancel;
+    %end;
+  %end;
+  %include "&folder/01_disposition.sas";
+  %include "&folder/02_endpoint.sas";
+  %include "&folder/03_safety.sas";
+  %if &include_survival %then %do;
+    %include "&folder/04_survival.sas";
+  %end;
+%mend;
+%run_studies;

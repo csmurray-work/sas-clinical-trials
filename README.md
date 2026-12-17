@@ -18,7 +18,7 @@ The trial reported safety outcomes for 33 participants and a Day 12 maximal gluc
 | [02 · Endpoint](02_endpoint.sas) | Display the Day 12 means and compare eligible and exposed counts. |
 | [03 · Safety](03_safety.sas) | Calculate participant percentages while preserving empty arms. |
 
-Run the three programs in one SAS session after setting the folder in program 01. To verify the CSV from the repository root, use Python 3.10+ and curl.
+Run `run_all.sas` with the default diabetes-only configuration. To verify the CSV from the repository root, use Python 3.10+ and curl.
 
 ```sh
 curl -fL https://clinicaltrials.gov/api/v2/studies/NCT03095651 -o study.json
@@ -27,7 +27,7 @@ python verify.py study.json
 
 ## Survival analysis with public follow-up data
 
-I use [04_survival.sas](04_survival.sas) to set up a separate comparison with my [Python analysis](https://github.com/csmurray-work/Projects) of the [Veterans’ Administration lung cancer study](https://stat.ethz.ch/R-manual/R-devel/library/survival/html/veteran.html). I count people at risk immediately before each landmark and estimate survival through the events on that day.
+I use [04_survival.sas](04_survival.sas) to set up a separate comparison with my [Python analysis](https://github.com/csmurray-work/Projects/tree/main/clinical/survival/) of the [Veterans’ Administration lung cancer study](https://stat.ethz.ch/R-manual/R-devel/library/survival/html/veteran.html). I count people at risk immediately before each landmark and estimate survival through the events on that day.
 
 | Day | Standard at risk | Standard survival | Test at risk | Test survival |
 |---:|---:|---:|---:|---:|
@@ -40,8 +40,8 @@ These are Python reference results. Only ten participants remain at risk across 
 
 ### Compare the two implementations
 
-1. [Download the public CSV and run the Python analysis](https://github.com/csmurray-work/Projects#reproduce-the-analysis) to check the file digest.
-2. Set `folder` in program 04 to a fresh working directory containing `veteran.csv`. Run it in SAS 9.4 with SAS/STAT and review the log. Check for 137 unique rows, arm sizes of 69 and 68, and 64 events in each arm. Compare the full log-rank result with the Python reference of p = 0.9277.
+1. [Download the public CSV and run the Python analysis](https://github.com/csmurray-work/Projects/tree/main/clinical/survival#reproduce-the-analysis) to check the file digest.
+2. Enable survival in the [setup guide](docs/SAS-ENVIRONMENTS.md), run the SAS Studio entry point and review the log. Check for 137 unique rows, arm sizes of 69 and 68, and 64 events in each arm. Compare the full log-rank result with the Python reference of p = 0.9277.
 3. Run `python check_landmarks.py /path/to/landmarks.csv`. The [checker](check_landmarks.py) requires eight distinct arm-day pairs, exact risk counts and agreement to the precision of the reference estimates.
 
 ## Related Python endpoint extraction

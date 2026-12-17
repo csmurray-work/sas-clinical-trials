@@ -1,8 +1,11 @@
 /* Standalone SAS 9.4 + SAS/STAT exercise. Set folder to an existing
-   local directory containing the hash-checked veteran.csv file.
+   server directory containing the hash-checked veteran.csv file.
    Use a fresh output directory for each validation run. */
 %macro _default_folder;
-    %if not %symexist(folder) %then %let folder=.;
+    %global folder;
+    %if %length(%superq(folder))=0 %then %let folder=.;
+    %global output_root;
+    %if %length(%superq(output_root))=0 %then %let output_root=&folder;
 %mend;
 %_default_folder;
 filename source "&folder/veteran.csv";
@@ -65,6 +68,6 @@ proc sql;
     order by r.arm, r.day;
 quit;
 
-proc export data=work.comparison outfile="&folder/landmarks.csv" dbms=csv;
+proc export data=work.comparison outfile="&output_root/landmarks.csv" dbms=csv;
     putnames=yes;
 run;
