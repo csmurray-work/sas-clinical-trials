@@ -1,4 +1,6 @@
-# Clinical study programming with SAS and Python
+# Clinical Trial Programming in SAS and Python — Endpoints, Safety and Survival
+
+[Study programs](run_all.sas) · [SAS Studio setup](docs/SAS-ENVIRONMENTS.md) · [Project index](https://github.com/csmurray-work/Projects)
 
 I use SAS to answer a question that comes up in every study I work through. Who is actually counted in each result?
 
@@ -43,7 +45,7 @@ python verify.py study.json
 
 ## Survival analysis with public follow-up data
 
-I use [04_survival.sas](04_survival.sas) to set up a separate comparison with my [Python analysis](https://github.com/csmurray-work/Projects/tree/main/clinical/survival/) of the [Veterans’ Administration lung cancer study](https://stat.ethz.ch/R-manual/R-devel/library/survival/html/veteran.html). I count people at risk immediately before each landmark and estimate survival through the events on that day.
+I use [04_survival.sas](04_survival.sas) to set up a separate comparison with my [Lung Cancer Survival Analysis — Kaplan–Meier Curves and Log-Rank Testing in Python and SAS](https://github.com/csmurray-work/Projects/tree/main/clinical/survival/) of the [Veterans’ Administration lung cancer study](https://stat.ethz.ch/R-manual/R-devel/library/survival/html/veteran.html). I count people at risk immediately before each landmark and estimate survival through the events on that day.
 
 | Day | Standard at risk | Standard survival | Test at risk | Test survival |
 |---:|---:|---:|---:|---:|
