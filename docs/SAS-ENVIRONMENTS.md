@@ -14,4 +14,10 @@ Follow the [Python instructions](https://github.com/csmurray-work/Projects/tree/
 
 Check WORK.CHECKS for 137 unique records, 69 and 68 participants by arm and 64 events per arm. Review the log for errors and warnings before downloading landmarks.csv. Run `python check_landmarks.py /path/to/landmarks.csv` locally for each environment. Compare the log-rank p-value separately with 0.9277.
 
-I still need to verify both native runs. I keep logs private because they may contain account details and server paths.
+## Verified run
+
+On December 17, 2026, I ran both studies in SAS OnDemand for Academics (SAS 9.4 M9). The registry check returned eight distinct arms, 33 exposed participants and 32 endpoint observations. PROC LIFETEST returned a log-rank p-value of 0.9277, consistent with Python’s 0.927727. All eight rows in the [aggregate export](../results/ondemand/landmarks.csv) passed the Python checker.
+
+To repeat that comparison from the repository root, run `python check_landmarks.py results/ondemand/landmarks.csv`.
+
+Viya for Academics still needs a separate run. I keep logs private because they may contain account details and server paths.
