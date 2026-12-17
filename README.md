@@ -1,6 +1,6 @@
 # Clinical trial programming in SAS 9.4
 
-I’m moving from computational biology toward biostatistics and clinical trial programming. I built this practice study around a question that came up when I compared the tables. If nine people finished the study and nine have an endpoint, are they the same nine?
+This practice study examines an important distinction in clinical trial reporting: if nine participants completed follow-up and nine have an endpoint, are they the same nine?
 
 **In the active group, they aren’t.** One participant completed the study outside the visit window. Another withdrew after providing an eligible measurement. Checking totals alone would miss the difference.
 
@@ -26,9 +26,6 @@ Run `python verify.py` with Python 3.10+ and assertions enabled for the independ
 
 ## Training behind the work
 
-- **SAS Certified Associate: Programming Fundamentals Using SAS 9.4** — reading records, checking variable attributes, applying conditions and summarizing data.
-- **SAS Certified Specialist: Base Programming Using SAS 9.4** — combining tables, resolving duplicate keys, transforming records and checking output.
-
-[Credential profile](https://www.credly.com/users/christophermurray)
+The examples use DATA steps, PROC SORT, SQL summaries, BY-group processing, and descriptive statistics.
 
 This is a practice project. All 24 records are fictional. No certification questions, course datasets or patient data are included.
