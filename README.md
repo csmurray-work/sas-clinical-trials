@@ -2,7 +2,12 @@
 
 I use SAS to answer a question that comes up in every study I work through. Who is actually counted in each result?
 
-Start with [my synthetic motor-score trial](studies/SYN-MOTOR-001/). I use participant IDs to separate missed visits from repeated adverse events. The [diabetes study](#diabetes-study--nct03095651) and [survival analysis](#survival-analysis-with-public-follow-up-data) use public records.
+| Study | Question | Tools |
+| --- | --- | --- |
+| [ABC-123 · Synthetic laboratory study](studies/ABC-123/) | Why did 56 people enter randomization but only 55 contribute to the safety analysis? | SAS DATA step, PROC SQL and PROC FREQ |
+| [SYN-MOTOR-001 · Synthetic motor scores](studies/SYN-MOTOR-001/) | How do missing visits and repeated events change the counts? | SAS and Python |
+| [Diabetes · Published trial summaries](#diabetes-study--nct03095651) | Why did the safety and endpoint populations differ by one person? | SAS and Python |
+| [Lung cancer · Public follow-up records](#survival-analysis-with-public-follow-up-data) | How do the treatment groups compare across the full follow-up period? | SAS LIFETEST and Python |
 
 ## SAS certifications
 
