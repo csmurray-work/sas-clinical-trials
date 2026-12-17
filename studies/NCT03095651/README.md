@@ -1,6 +1,6 @@
 # Glucose and insulin dynamics
 
-My original type 2 diabetes project simulated glucose, insulin and metformin in gastrointestinal and plasma compartments. I kept those simulation outputs separate from the clinical study below. The files here cover the registry analysis only.
+My original type 2 diabetes project simulated glucose, insulin and metformin in gastrointestinal and plasma compartments. I kept those simulation outputs separate from the clinical study below. This folder preserves the registry analysis from my earlier glucose-insulin-model repository. The larger SAS study analysis is at [the repository root](../../README.md).
 
 ## Day 12 glucose infusion rate
 
@@ -20,7 +20,7 @@ I compared the outcome record in my project JSON with the public results posted 
 
 ```sh
 curl -fL https://clinicaltrials.gov/api/v2/studies/NCT03095651 -o study.json
-python extract.py study.json > current.csv
+cd studies/NCT03095651\npython extract.py study.json > current.csv
 diff -u gir.csv current.csv
 ```
 
