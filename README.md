@@ -6,7 +6,7 @@ I’m working toward a role in biostatistics and clinical trial programming. I u
 
 [04_survival.sas](04_survival.sas) is a standalone SAS/STAT companion to my [Python analysis of the Veterans’ Administration lung cancer study](https://github.com/csmurray-work/Projects). It uses the public [survival package dataset](https://stat.ethz.ch/R-manual/R-devel/library/survival/html/veteran.html). No individual records are included here.
 
-The question I wanted to check was simple. On a day with both events and censoring, who belongs in the denominator? The risk set counts everyone still under observation immediately before that day’s events. The estimate includes that day’s events.
+I use this example to check one detail: on a day with both events and censoring, who belongs in the denominator? The risk set counts everyone still under observation immediately before that day’s events. The estimate includes that day’s events.
 
 | Day | Standard at risk | Standard survival | Test at risk | Test survival |
 |---:|---:|---:|---:|---:|
