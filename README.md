@@ -1,6 +1,10 @@
-# SAS 9.4 | Clinical trial programming
+# Clinical study programming with SAS and Python
 
-I use two public studies to investigate how analysis populations and follow-up affect reported results. All data here come from published records. The Python checks have run. Native SAS execution and log review remain [open](https://github.com/csmurray-work/sas-clinical-trials/issues/2).
+I work in SAS OnDemand for Academics and SAS Viya for Academics, and I'm organizing these examples to run through SAS Studio in either environment. I use two public studies to investigate how analysis populations and follow-up affect reported results. All data here come from published records. The Python checks have run. Native SAS execution in both environments and log review remain [open](https://github.com/csmurray-work/sas-clinical-trials/issues/2).
+
+## Run in SAS Studio
+
+Start with [the OnDemand and Viya setup guide](docs/SAS-ENVIRONMENTS.md). The [configuration template](config.example.sas) and [run script](run_all.sas) provide a consistent starting point for server-side file paths. I haven't yet confirmed a successful native run in either environment, and the survival program requires SAS/STAT.
 
 ## Diabetes study · NCT03095651
 
