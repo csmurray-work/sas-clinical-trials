@@ -1,6 +1,9 @@
 /* SAS 9.4. Set folder to the directory containing outcomes.csv.
    These are posted aggregate counts, one row per study arm. */
-%if not %symexist(folder) %then %let folder=.;
+%macro _default_folder;
+    %if not %symexist(folder) %then %let folder=.;
+%mend;
+%_default_folder;
 data work.arms;
     length arm $80;
     infile "&folder/outcomes.csv" dsd dlm=',' firstobs=2 truncover;
