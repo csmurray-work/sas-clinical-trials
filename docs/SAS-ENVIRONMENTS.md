@@ -34,4 +34,4 @@ The registry programs should reconcile eight groups, 33 safety participants, and
 | Python endpoint extractor | Run separately in Python | Run separately in Python |
 | CAS-based execution | Not applicable | Not implemented |
 
-**Important:** The existing programs set `%let folder=.;` internally. Until those assignments are replaced with a configurable project path, `run_all.sas` should be treated as a starter template, not a verified one-click runner. Do not interpret its presence as a completed compatibility test.
+**Important:** The programs now respect an existing `folder` macro variable. `run_all.sas` is still a starter template until it is executed and its logs reviewed in both environments.
