@@ -1,4 +1,4 @@
-# Glucose and insulin dynamics
+# ClinicalTrials.gov endpoint extraction · NCT03095651
 
 My original type 2 diabetes project simulated glucose, insulin and metformin in gastrointestinal and plasma compartments. I kept those simulation outputs separate from the clinical study below. This folder preserves the registry analysis from my earlier glucose-insulin-model repository. The larger SAS study analysis is at [the repository root](../../README.md).
 
@@ -19,8 +19,9 @@ Two groups had no randomized participants. Their denominator is 0 and their resu
 I compared the outcome record in my project JSON with the public results posted April 1, 2019. The outcome fields matched. To repeat the extraction with Python 3.10+ on macOS or Linux, run
 
 ```sh
+cd studies/NCT03095651
 curl -fL https://clinicaltrials.gov/api/v2/studies/NCT03095651 -o study.json
-cd studies/NCT03095651\npython extract.py study.json > current.csv
+python extract.py study.json > current.csv
 diff -u gir.csv current.csv
 ```
 
