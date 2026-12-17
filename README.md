@@ -31,4 +31,4 @@ Run `python verify.py` with Python 3.10+ and assertions enabled for the independ
 
 [Credential profile](https://www.credly.com/users/christophermurray)
 
-This is an AI-assisted practice project. All 24 records are fictional. No certification questions, course datasets or patient data are included.
+This is a practice project. All 24 records are fictional. No certification questions, course datasets or patient data are included.
