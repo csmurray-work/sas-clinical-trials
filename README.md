@@ -1,12 +1,24 @@
-# Clinical trial programming in SAS 9.4
+# SAS 9.4 | Clinical trial programming
 
-I’m working toward a role in biostatistics and clinical trial programming. The first question I ask when I see a study table is who got counted. I use public follow-up data to check survival estimates and a separate set of fictional records to practice disposition, visit selection and safety reporting.
+I use this repository to practice turning study records into tables that another analyst can check. I start with the analysis population, define which observations qualify and reconcile the reported counts against the source records.
 
-## Historical trial · Survival and censoring
+## Participant disposition, change from baseline and safety
 
-[04_survival.sas](04_survival.sas) is a standalone SAS/STAT companion to my [Python analysis of the Veterans’ Administration lung cancer study](https://github.com/csmurray-work/Projects). It uses the public [survival package dataset](https://stat.ethz.ch/R-manual/R-devel/library/survival/html/veteran.html). No individual records are included here.
+I created a fictional study with 24 participants. Nine people in the active arm completed follow-up and nine had an eligible score. Checking the IDs showed why matching totals alone can be misleading. One completer returned outside the visit window. Another participant withdrew after providing an eligible measurement.
 
-I use this example to check one detail: on a day with both events and censoring, who belongs in the denominator? The risk set counts everyone still under observation immediately before that day’s events. The estimate includes that day’s events.
+| Program | Question I check |
+|---|---|
+| [01 · Disposition](01_disposition.sas) | Can I account for every assigned participant, including those who received no dose? |
+| [02 · Endpoint](02_endpoint.sas) | Which observation counts when two assessments are equally close to day 28? |
+| [03 · Safety](03_safety.sas) | How do I count one person with several events while retaining zero-event categories? |
+
+Run 01 through 03 in order in the same SAS 9.4 session. The programs use WORK and share a quality-control macro. The t test requires SAS/STAT. [Methods and expected tables](METHODS.md) explain the visit window, missing data assumptions and reporting denominators.
+
+Run `python verify.py` using Python 3.10+ with assertions enabled to recompute the expected summaries from the embedded records.
+
+## Survival analysis with public follow-up data
+
+I use [04_survival.sas](04_survival.sas) to set up a separate comparison with my [Python analysis](https://github.com/csmurray-work/Projects) of the [Veterans’ Administration lung cancer study](https://stat.ethz.ch/R-manual/R-devel/library/survival/html/veteran.html). I count people at risk immediately before each landmark and estimate survival through the events on that day.
 
 | Day | Standard at risk | Standard survival | Test at risk | Test survival |
 |---:|---:|---:|---:|---:|
@@ -15,37 +27,17 @@ I use this example to check one detail: on a day with both events and censoring,
 | 180 | 13 | 21.24% | 14 | 23.29% |
 | 365 | 4 | 7.08% | 6 | 10.98% |
 
-These are **Python reference values**. At one year only ten people remain at risk across both arms. I would read those late estimates alongside the risk counts.
+These are Python reference results. Only ten participants remain at risk across both arms at day 365.
 
-### Reproduce and compare
+### Compare the two implementations
 
-1. Follow the [source download and Python instructions](https://github.com/csmurray-work/Projects#reproduce-the-analysis). Run the Python analysis first to verify the CSV digest. Keep the downloaded file outside version control.
-2. Set `folder` in the SAS program to a fresh working directory with `veteran.csv`. Run in SAS 9.4 with SAS/STAT. Check the log, 137 unique rows, arm sizes of 69 and 68, and 64 events per arm. Review the full follow-up log-rank result against the Python reference of p = 0.9277.
-3. Run `python check_landmarks.py /path/to/landmarks.csv`. The [checker](check_landmarks.py) requires eight distinct arm-day pairs, exact risk counts and survival within half the last reported decimal place. It rejects missing or duplicated pairs.
+1. [Download the public CSV and run the Python analysis](https://github.com/csmurray-work/Projects#reproduce-the-analysis) to check the file digest.
+2. Set `folder` in program 04 to a fresh working directory containing `veteran.csv`. Run it in SAS 9.4 with SAS/STAT and review the log. Check for 137 unique rows, arm sizes of 69 and 68, and 64 events in each arm. Compare the full log-rank result with the Python reference of p = 0.9277.
+3. Run `python check_landmarks.py /path/to/landmarks.csv`. The [checker](check_landmarks.py) requires eight distinct arm-day pairs, exact risk counts and agreement to the precision of the reference estimates.
 
-The checker passed with independently calculated test rows. Execution of PROC LIFETEST, SAS log review and reconciliation of a real SAS export remain pending.
+## Verification and training
 
-## Fictional study · Disposition, change and safety
-
-The first three programs use invented data for 24 people. In the active arm, nine completed the study and nine had a usable endpoint. Comparing IDs reveals that one completer missed the visit window and one participant who withdrew still had a qualifying assessment.
-
-| Program | Programming check |
-|---|---|
-| [Disposition](01_disposition.sas) | Reconcile allocation, exposure and completion; detect duplicate identifiers. |
-| [Endpoint](02_endpoint.sas) | Select an in-window visit with a deterministic tie-break, check unmatched IDs and report missing pairs. |
-| [Safety](03_safety.sas) | Distinguish event episodes from unique exposed participants and retain empty categories. |
-
-## Verification status
-
-Run programs 01 through 03 in order in a single SAS 9.4 session with SAS/STAT for the t test. They use the WORK library. Inspect the logs and stop on QC errors. [Fixture checks](METHODS.md) describe the invented records and expected outputs for testing purposes only.
-
-```sh
-python verify.py
-```
-
-The independent Python arithmetic checks pass with assertions enabled on Python 3.10+. They do not execute SAS. [SAS 9.4 execution and log review](https://github.com/csmurray-work/sas-clinical-trials/issues/2) are pending. No submission-ready outputs are claimed.
-
-## Relevant training
+Python reference checks passed on the fictional study and independently calculated landmark rows. [Native SAS execution and log review](https://github.com/csmurray-work/sas-clinical-trials/issues/2) are pending. These are AI-assisted programming exercises.
 
 - SAS Certified Associate: Programming Fundamentals Using SAS 9.4
 - SAS Certified Specialist: Base Programming Using SAS 9.4
