@@ -40,6 +40,10 @@ These are Python reference results. Only ten participants remain at risk across 
 2. Set `folder` in program 04 to a fresh working directory containing `veteran.csv`. Run it in SAS 9.4 with SAS/STAT and review the log. Check for 137 unique rows, arm sizes of 69 and 68, and 64 events in each arm. Compare the full log-rank result with the Python reference of p = 0.9277.
 3. Run `python check_landmarks.py /path/to/landmarks.csv`. The [checker](check_landmarks.py) requires eight distinct arm-day pairs, exact risk counts and agreement to the precision of the reference estimates.
 
+## Related Python endpoint extraction
+
+I also brought the Day 12 glucose infusion endpoint extraction from my earlier diabetes registry analysis into [`studies/NCT03095651/`](studies/NCT03095651/). The source [extractor](studies/NCT03095651/extract.py) and [group-level results](studies/NCT03095651/gir.csv) remain distinct from the SAS safety and disposition analysis above. They describe the same public study, so keeping them together makes it easier to compare methods without treating them as unrelated projects.
+
 ## SAS certifications
 
 - SAS Certified Associate: Programming Fundamentals Using SAS 9.4
