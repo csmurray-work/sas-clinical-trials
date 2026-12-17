@@ -1,0 +1,29 @@
+# Glucose and insulin dynamics
+
+My original type 2 diabetes project simulated glucose, insulin and metformin in gastrointestinal and plasma compartments. I kept those simulation outputs separate from the clinical study below. The files here cover the registry analysis only.
+
+## Day 12 glucose infusion rate
+
+I ran [extract.py](extract.py) against the NCT03095651.json snapshot from my original project. The output matched [gir.csv](gir.csv) byte for byte across all eight groups, including the two with no participants. The CSV is an endpoint extract from the full record.
+
+I returned to the registry record in my type 2 diabetes project to check the Day 12 glucose infusion endpoint. [NCT03095651](https://clinicaltrials.gov/study/NCT03095651?tab=results) studied MK-5160 and insulin glargine in participants with type 1 or type 2 diabetes. It does not validate a metformin model.
+
+## What the study reports
+
+[All eight groups](gir.csv) are retained in registry order. The endpoint is the mean maximal glucose infusion rate in mg/kg/min during the 24 hours after dosing on Day 12. I kept the published precision, group labels and confidence limits. The registry describes 95% intervals with a qualification for lower limits truncated at zero. None of the six reported lower bounds is zero.
+
+Two groups had no randomized participants. Their denominator is 0 and their results are blank. A missing result cannot be treated as a measured rate of zero. These summaries do not contain individual glucose or insulin trajectories.
+
+## Check against the registry
+
+I compared the outcome record in my project JSON with the public results posted April 1, 2019. The outcome fields matched. To repeat the extraction with Python 3.10+ on macOS or Linux, run
+
+```sh
+curl -fL https://clinicaltrials.gov/api/v2/studies/NCT03095651 -o study.json
+python extract.py study.json > current.csv
+diff -u gir.csv current.csv
+```
+
+The [extractor](extract.py) joins counts and measurements by group ID. It stops if the study, endpoint definition or group alignment changes. Differences should be reviewed against the registry before updating the CSV.
+
+Source credit goes to the study investigators and sponsor listed in the [ClinicalTrials.gov record](https://clinicaltrials.gov/study/NCT03095651). I used the public aggregate results only.
