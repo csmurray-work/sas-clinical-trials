@@ -1,0 +1,9 @@
+id,group,participants,mean,lower,upper
+OG000,T1DM MK-5160 16 Nmol/kg,6,2.15,1.04,3.25
+OG001,T1DM MK-5160 32 Nmol/kg,6,2.86,1.80,3.92
+OG002,T1DM MK-5160 64 Nmol/kg,0,,,
+OG003,T1DM Glargine 0.4 U/kg,4,2.56,1.26,3.86
+OG004,T2DM MK-5160 16 Nmol/kg,0,,,
+OG005,T2DM MK-5160 32 Nmol/kg,6,1.98,1.03,2.93
+OG006,T2DM MK-5160 64 Nmol/kg,6,2.15,1.15,3.14
+OG007,T2DM Glargine 0.6 U/kg,4,3.25,2.03,4.47
