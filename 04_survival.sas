@@ -1,7 +1,7 @@
 /* Standalone SAS 9.4 + SAS/STAT exercise. Set folder to an existing
    local directory containing the hash-checked veteran.csv file.
    Use a fresh output directory for each validation run. */
-%let folder=.;
+%if not %symexist(folder) %then %let folder=.;
 filename source "&folder/veteran.csv";
 
 data work.followup;
