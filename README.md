@@ -1,20 +1,25 @@
 # SAS 9.4 | Clinical trial programming
 
-I use this repository to practice turning study records into tables that another analyst can check. I start with the analysis population, define which observations qualify and reconcile the reported counts against the source records.
+I use two public studies to investigate how analysis populations and follow-up affect reported results. All data here come from published records. The Python checks have run. Native SAS execution and log review remain [open](https://github.com/csmurray-work/sas-clinical-trials/issues/2).
 
-## Participant disposition, change from baseline and safety
+## Diabetes study · NCT03095651
 
-I created a fictional study with 24 participants. Nine people in the active arm completed follow-up and nine had an eligible score. Checking the IDs showed why matching totals alone can be misleading. One completer returned outside the visit window. Another participant withdrew after providing an eligible measurement.
+The trial reported safety outcomes for 33 participants and a Day 12 maximal glucose infusion rate for 32. I traced the difference to one group with seven exposed participants and six included in the endpoint. Two groups had no randomized participants, so I leave their means blank.
 
-| Program | Question I check |
+[Eight original arm summaries](outcomes.csv) · [Definitions and source checks](METHODS.md) · [Published results](https://clinicaltrials.gov/study/NCT03095651?tab=results)
+
+| Run order | Purpose |
 |---|---|
-| [01 · Disposition](01_disposition.sas) | Can I account for every assigned participant, including those who received no dose? |
-| [02 · Endpoint](02_endpoint.sas) | Which observation counts when two assessments are equally close to day 28? |
-| [03 · Safety](03_safety.sas) | How do I count one person with several events while retaining zero-event categories? |
+| [01 · Populations](01_disposition.sas) | Read the aggregate CSV and reconcile unique arms and denominators. |
+| [02 · Endpoint](02_endpoint.sas) | Display the Day 12 means and compare eligible and exposed counts. |
+| [03 · Safety](03_safety.sas) | Calculate participant percentages while preserving empty arms. |
 
-Run 01 through 03 in order in the same SAS 9.4 session. The programs use WORK and share a quality-control macro. The t test requires SAS/STAT. [Methods and expected tables](METHODS.md) explain the visit window, missing data assumptions and reporting denominators.
+Run the three programs in one SAS session after setting the folder in program 01. To verify the CSV from the repository root, use Python 3.10+ and curl.
 
-Run `python verify.py` using Python 3.10+ with assertions enabled to recompute the expected summaries from the embedded records.
+```sh
+curl -fL https://clinicaltrials.gov/api/v2/studies/NCT03095651 -o study.json
+python verify.py study.json
+```
 
 ## Survival analysis with public follow-up data
 
@@ -35,9 +40,7 @@ These are Python reference results. Only ten participants remain at risk across 
 2. Set `folder` in program 04 to a fresh working directory containing `veteran.csv`. Run it in SAS 9.4 with SAS/STAT and review the log. Check for 137 unique rows, arm sizes of 69 and 68, and 64 events in each arm. Compare the full log-rank result with the Python reference of p = 0.9277.
 3. Run `python check_landmarks.py /path/to/landmarks.csv`. The [checker](check_landmarks.py) requires eight distinct arm-day pairs, exact risk counts and agreement to the precision of the reference estimates.
 
-## Verification and training
-
-Python reference checks passed on the fictional study and independently calculated landmark rows. [Native SAS execution and log review](https://github.com/csmurray-work/sas-clinical-trials/issues/2) are pending. These are AI-assisted programming exercises.
+## SAS certifications
 
 - SAS Certified Associate: Programming Fundamentals Using SAS 9.4
 - SAS Certified Specialist: Base Programming Using SAS 9.4

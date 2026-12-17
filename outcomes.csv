@@ -1,0 +1,9 @@
+arm,exposed,any_ae,ae_stop,gir_n,gir_mean
+T1DM MK-5160 16 Nmol/kg,6,6,0,6,2.15
+T1DM MK-5160 32 Nmol/kg,6,6,0,6,2.86
+T1DM MK-5160 64 Nmol/kg,0,0,0,0,
+T1DM Glargine 0.4 U/kg,4,4,0,4,2.56
+T2DM MK-5160 16 Nmol/kg,0,0,0,0,
+T2DM MK-5160 32 Nmol/kg,7,7,0,6,1.98
+T2DM MK-5160 64 Nmol/kg,6,6,0,6,2.15
+T2DM Glargine 0.6 U/kg,4,4,0,4,3.25

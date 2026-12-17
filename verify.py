@@ -1,55 +1,54 @@
-"""Recalculate reference values from the input blocks, without running SAS."""
+"""Reconcile the eight aggregate groups with posted NCT03095651 outcomes."""
 from pathlib import Path
-from statistics import mean, stdev
+import csv
+import json
+import sys
+
+TITLES = (
+    "Number of Participants Experiencing an Adverse Event (AE)",
+    "Number of Participants Discontinuing Study Drug Due to an AE",
+    "Maximal Glucose Infusion Rate",
+)
 
 
-def inputs(name):
-    text = Path(__file__).with_name(name).read_text(encoding="utf-8")
-    block = text.split("datalines;\n", 1)[1].split("\n;", 1)[0]
-    return [line.split() for line in block.splitlines()]
+def measures(record):
+    if record["protocolSection"]["identificationModule"]["nctId"] != "NCT03095651":
+        raise ValueError("Wrong registry study")
+    outcomes = record["resultsSection"]["outcomeMeasuresModule"]["outcomeMeasures"]
+    for title in TITLES:
+        outcome, = [m for m in outcomes if m["title"] == title]
+        group = {g["id"]: g["title"] for g in outcome["groups"]}
+        denom, = outcome["denoms"]
+        block, = outcome["classes"]
+        category, = block["categories"]
+        values = category["measurements"]
+        counts = {r["groupId"]: r["value"] for r in denom["counts"]}
+        results = {r["groupId"]: r["value"] for r in values}
+        if (len(group) != len(outcome["groups"]) or len(results) != len(values)
+                or len(counts) != len(denom["counts"]) or counts.keys() != group.keys()
+                or not results.keys() <= group.keys() or denom["units"] != "Participants"):
+            raise ValueError("Review outcome group IDs and denominators")
+        yield {label: (counts[k], results.get(k, "")) for k, label in group.items()}
 
 
-subjects = inputs("01_disposition.sas")
-visits = inputs("02_endpoint.sas")
-events = inputs("03_safety.sas")
-ids = {row[0] for row in subjects}
-assert len(ids) == len(subjects) == 24
-assert all(row[0] in ids for row in visits + events)
-scores = {(pid, int(day)): int(value) for pid, day, value in visits}
-assert len(scores) == len(visits)
-assert all(0 <= x <= 50 for x in scores.values())
+def extract(record):
+    ae, disc, gir = measures(record)
+    if not (ae.keys() == disc.keys() == gir.keys() and len(ae) == 8):
+        raise ValueError("Group labels differ across endpoints")
+    for label, (n, event) in ae.items():
+        n2, stopped = disc[label]
+        eligible, mean = gir[label]
+        if (n != n2 or not 0 <= int(stopped) <= int(event) <= int(n)
+                or not 0 <= int(eligible) <= int(n) or bool(int(eligible)) != bool(mean)):
+            raise ValueError(f"Review denominators for {label}")
+        yield [label, n, event, stopped, eligible, mean]
 
-# Manual expectations in the order Any event, Dizziness, Headache, Nausea.
-# Pairs are (episodes, participants).
-expected = {
-    "Active": (11, 9, 9, -37, [(7, 5), (1, 1), (3, 2), (3, 3)]),
-    "Control": (12, 11, 11, -15, [(5, 4), (0, 0), (4, 3), (1, 1)]),
-}
-for group in expected:
-    arm = {p for p, a, _, _ in subjects if a == group}
-    exposed = {p for p, _, dose, _ in subjects if p in arm and dose == "1"}
-    completed = sum(p in arm and status == "Completed" for p, _, _, status in subjects)
-    changes = {}
-    for pid in sorted(arm):
-        days = [d for d in range(25, 32) if (pid, d) in scores]
-        if days:
-            chosen = min(days, key=lambda d: (abs(d - 28), d))
-            changes[pid] = scores[pid, chosen] - scores[pid, 0]
-    if group == "Active":
-        assert changes["A02"] == -4 and "A12" in changes
-        assert arm - changes.keys() == {"A04", "A05", "A06"}
-    else:
-        assert arm - changes.keys() == {"C06"}
-    delta = list(changes.values())
-    print(group, "n, mean, SD, zero-change scenario",
-          len(delta), mean(delta), stdev(delta), sum(delta) / len(arm))
-    included = [(p, term) for p, day, term in events
-                if p in exposed and 1 <= int(day) <= 35]
-    counts = []
-    for label in [None, "Dizziness", "Headache", "Nausea"]:
-        people = [p for p, term in included if label is None or label == term]
-        counts.append((len(people), len(set(people))))
-        print(label or "Any event", counts[-1], f"{len(set(people))/len(exposed):.1%}")
-    assert len(arm) == 12
-    assert (len(exposed), completed, len(delta), sum(delta), counts) == expected[group]
-print("Reference checks passed")
+
+if __name__ == "__main__":
+    rows = list(extract(json.loads(Path(sys.argv[1]).read_text())))
+    with Path(__file__).with_name("outcomes.csv").open(newline="") as f:
+        reader = csv.reader(f)
+        next(reader)
+        if list(reader) != rows:
+            raise ValueError("CSV differs from the posted source")
+    print("All eight groups match the three registry outcomes.")
