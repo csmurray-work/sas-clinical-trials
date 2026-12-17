@@ -1,45 +1,29 @@
-# Diabetes Trial Reporting · NCT03095651
+# Diabetes trial reporting · NCT03095651
 
-[SAS analysis](#sas-analysis) · [Python extraction](extract.py) · [Methods](METHODS.md)
+I compared the safety and Day 12 analysis populations in the [MK-5160 and insulin glargine trial](https://clinicaltrials.gov/study/NCT03095651?tab=results). **33 participants received treatment and 32 contributed to the glucose infusion endpoint.** The difference came from the type 2 diabetes MK-5160 32 nmol/kg group, with seven exposed and six evaluated. The aggregate results do not explain the individual exclusion.
 
-## Day 12 glucose infusion rate
+## SAS analysis
 
-I ran [extract.py](extract.py) against the NCT03095651.json snapshot from my original project. The output matched [gir.csv](gir.csv) byte for byte across all eight groups, including the two with no participants. The CSV is an endpoint extract from the full record.
+The [SAS Studio runner](../../docs/SAS-ENVIRONMENTS.md) runs these programs in order using [outcomes.csv](outcomes.csv).
 
-I returned to the registry record in my type 2 diabetes project to check the Day 12 glucose infusion endpoint. [NCT03095651](https://clinicaltrials.gov/study/NCT03095651?tab=results) studied MK-5160 and insulin glargine in participants with type 1 or type 2 diabetes. It does not validate a metformin model.
+| Program | What I check |
+| --- | --- |
+| [01 · Disposition](01_disposition.sas) | WORK.QC reconciles eight distinct arms and both population totals. |
+| [02 · Endpoint](02_endpoint.sas) | WORK.ENDPOINT shows the mean maximal glucose infusion rate and denominator differences. |
+| [03 · Safety](03_safety.sas) | WORK.SAFETY leaves percentages missing for the two empty arms. |
 
-## What the study reports
+[Field definitions and follow-up windows](METHODS.md)
 
-[All eight groups](gir.csv) are retained in registry order. The endpoint is the mean maximal glucose infusion rate in mg/kg/min during the 24 hours after dosing on Day 12. I kept the published precision, group labels and confidence limits. The registry describes 95% intervals with a qualification for lower limits truncated at zero. None of the six reported lower bounds is zero.
+## Verify the registry data
 
-Two groups had no randomized participants. Their denominator is 0 and their results are blank. A missing result cannot be treated as a measured rate of zero. These summaries do not contain individual glucose or insulin trajectories.
+[The endpoint extract](gir.csv) retains the registry IDs, group labels, denominators, means and 95% confidence limits in source order. I use [extract.py](extract.py) for the endpoint and [verify.py](verify.py) to compare both CSVs with the sponsor’s aggregate results. No participant records are reconstructed.
 
-## Check against the registry
-
-I compared the outcome record in my project JSON with the public results posted April 1, 2019. The outcome fields matched. To repeat the extraction with Python 3.10+ on macOS or Linux, run
+From the repository root, run these commands with Python 3.10+ and curl.
 
 ```sh
 cd studies/NCT03095651
 curl -fL https://clinicaltrials.gov/api/v2/studies/NCT03095651 -o study.json
 python verify.py study.json
-python extract.py study.json > current.csv
-diff -u gir.csv current.csv
 ```
 
-The [extractor](extract.py) joins counts and measurements by group ID. It stops if the study, endpoint definition or group alignment changes. Differences should be reviewed against the registry before updating the CSV.
-
-Source credit goes to the study investigators and sponsor listed in the [ClinicalTrials.gov record](https://clinicaltrials.gov/study/NCT03095651). I used the public aggregate results only.
-
-## SAS analysis
-
-The trial reported safety outcomes for 33 participants and a Day 12 maximal glucose infusion rate for 32. I traced the difference to one group with seven exposed participants and six included in the endpoint. Two groups had no randomized participants, so I leave their means blank.
-
-[Eight original arm summaries](outcomes.csv) · [Definitions and source checks](METHODS.md) · [Published results](https://clinicaltrials.gov/study/NCT03095651?tab=results)
-
-| Run order | Purpose |
-|---|---|
-| [01 · Populations](01_disposition.sas) | Read the aggregate CSV and reconcile unique arms and denominators. |
-| [02 · Endpoint](02_endpoint.sas) | Display the Day 12 means and compare eligible and exposed counts. |
-| [03 · Safety](03_safety.sas) | Calculate participant percentages while preserving empty arms. |
-
-Use the [SAS Studio setup](../../docs/SAS-ENVIRONMENTS.md) and run [run_all.sas](../../run_all.sas) with the default settings.
+I checked the archived project snapshot against the results posted April 1, 2019. If a later record differs, review the source before replacing either file.

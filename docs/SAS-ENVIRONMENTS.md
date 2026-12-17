@@ -1,23 +1,20 @@
-# Running the studies in SAS Studio
+# Run the public studies in SAS Studio
 
-I start with the diabetes study because the eight published summaries are already in this repository. The survival comparison adds a second dataset and requires PROC LIFETEST.
+I ran both studies in SAS OnDemand for Academics with SAS 9.4 M9 on December 17, 2026. Viya for Academics remains untested. The programs use WORK tables and ordinary files.
 
-## Set up each environment
+## Diabetes only
 
-1. In SAS OnDemand for Academics, create a folder under Server Files and Folders. In Viya for Academics, use a folder accessible to the SAS Compute session. I use ordinary files and WORK tables throughout, with no CAS dependency.
-2. Upload run_all.sas and config.example.sas to the project root. Preserve the studies subfolders. Put the three diabetes programs and outcomes.csv in `studies/NCT03095651/`. The root 01_disposition.sas is only a compatibility entry. Copy the folder's absolute server path from its properties into `project_root` in [run_all.sas](../run_all.sas). Leave off the trailing slash. Keep personal paths out of Git.
-3. Submit the whole runner in a fresh session. With the default settings, check WORK.QC for eight unique arms, 33 exposed participants and 32 endpoint observations. Inspect WORK.ENDPOINT and WORK.SAFETY for the empty arms.
+1. Create a project folder on the SAS server. Upload [run_all.sas](../run_all.sas) and preserve the [studies/NCT03095651](../studies/NCT03095651/) path beneath it. SAS needs the three programs and `outcomes.csv` in that folder.
+2. In the server copy of the runner, set `project_root` to the absolute project folder path without a trailing slash. Leave `include_survival=0`.
+3. Submit the entire runner in a fresh session. Inspect the log and compare the WORK tables with the [diabetes checks](../studies/NCT03095651/#sas-analysis).
 
-## Add the survival comparison
+## Add the survival study
 
-Follow the [Python instructions](https://github.com/csmurray-work/Projects/tree/main/clinical/survival#reproduce-the-analysis) to check veteran.csv before uploading it beside 04_survival.sas in `studies/lung-cancer-survival/`. Create an empty output folder, set `include_survival=1` in [config.example.sas](../config.example.sas) and point `output_root` to that folder. Submit the runner again. Use a fresh folder for each export to keep previous results intact.
+This step requires SAS/STAT for PROC LIFETEST.
 
-Check WORK.CHECKS for 137 unique records, 69 and 68 participants by arm and 64 events per arm. Review the log for errors and warnings before downloading landmarks.csv. Run `python studies/lung-cancer-survival/check_landmarks.py /path/to/landmarks.csv` locally for each environment. Compare the log-rank p-value separately with 0.9277.
+1. Follow the [Python reproduction instructions](https://github.com/csmurray-work/Projects/tree/main/clinical/survival#reproduce-the-analysis) to download and verify `veteran.csv`.
+2. Place it beside [04_survival.sas](../studies/lung-cancer-survival/04_survival.sas) in `studies/lung-cancer-survival/` under the project folder.
+3. Set `include_survival=1` and create the directory specified by `output_root`. The runner stops if it finds an existing `landmarks.csv` there.
+4. Submit the runner again, review the log and [check the survival output](../studies/lung-cancer-survival/#verify-the-export).
 
-## Verified run
-
-On December 17, 2026, I ran both studies in SAS OnDemand for Academics (SAS 9.4 M9). The registry check returned eight distinct arms, 33 exposed participants and 32 endpoint observations. PROC LIFETEST returned a log-rank p-value of 0.9277, consistent with Python’s 0.927727. All eight rows in the [aggregate export](../studies/lung-cancer-survival/results/ondemand/landmarks.csv) passed the Python checker.
-
-To repeat that comparison from the repository root, run `python studies/lung-cancer-survival/check_landmarks.py studies/lung-cancer-survival/results/ondemand/landmarks.csv`.
-
-Viya for Academics still needs a separate run. I keep logs private because they may contain account details and server paths.
+Keep server paths and logs private. The root [disposition shortcut](../01_disposition.sas) preserves an existing profile link. The runner calls the study program directly.

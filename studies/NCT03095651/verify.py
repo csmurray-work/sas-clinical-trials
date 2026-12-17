@@ -4,6 +4,8 @@ import csv
 import json
 import sys
 
+from extract import extract as endpoint_rows
+
 TITLES = (
     "Number of Participants Experiencing an Adverse Event (AE)",
     "Number of Participants Discontinuing Study Drug Due to an AE",
@@ -15,7 +17,7 @@ def measures(record):
     if record["protocolSection"]["identificationModule"]["nctId"] != "NCT03095651":
         raise ValueError("Wrong registry study")
     outcomes = record["resultsSection"]["outcomeMeasuresModule"]["outcomeMeasures"]
-    for title in TITLES:
+    for title in TITLES[:2]:
         outcome, = [m for m in outcomes if m["title"] == title]
         group = {g["id"]: g["title"] for g in outcome["groups"]}
         denom, = outcome["denoms"]
@@ -32,7 +34,11 @@ def measures(record):
 
 
 def extract(record):
-    ae, disc, gir = measures(record)
+    ae, disc = measures(record)
+    endpoint = list(endpoint_rows(record))
+    gir = {row[1]: (row[2], row[3]) for row in endpoint}
+    if len(endpoint) != len(gir):
+        raise ValueError("Duplicate endpoint group label")
     if not (ae.keys() == disc.keys() == gir.keys() and len(ae) == 8):
         raise ValueError("Group labels differ across endpoints")
     for label, (n, event) in ae.items():
@@ -44,11 +50,17 @@ def extract(record):
         yield [label, n, event, stopped, eligible, mean]
 
 
+def check_csv(name, header, rows):
+    with Path(__file__).with_name(name).open(newline="", encoding="utf-8") as stream:
+        reader = csv.reader(stream)
+        if next(reader, None) != header or list(reader) != list(rows):
+            raise ValueError(f"{name} differs from the registry or expected schema")
+
+
 if __name__ == "__main__":
-    rows = list(extract(json.loads(Path(sys.argv[1]).read_text())))
-    with Path(__file__).with_name("outcomes.csv").open(newline="") as f:
-        reader = csv.reader(f)
-        next(reader)
-        if list(reader) != rows:
-            raise ValueError("CSV differs from the posted source")
-    print("All eight groups match the three registry outcomes.")
+    record = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+    check_csv("outcomes.csv", ["arm", "exposed", "any_ae", "ae_stop", "gir_n", "gir_mean"],
+              extract(record))
+    check_csv("gir.csv", ["id", "group", "participants", "mean", "lower", "upper"],
+              endpoint_rows(record))
+    print("Both CSVs match the three registry outcomes across eight groups.")

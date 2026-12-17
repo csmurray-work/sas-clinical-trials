@@ -1,5 +1,7 @@
-/* Set this one path to the server folder containing config.example.sas. */
+/* Edit these settings in SAS Studio. Use absolute server paths without a trailing slash. */
 %let project_root=/replace/with/server/path;
+%let include_survival=0; /* 0 = diabetes only, 1 = both public studies */
+%let output_root=&project_root/output; /* Existing directory for the optional survival export */
 
 %macro require_file(path);
   %if not %sysfunc(fileexist(%superq(path))) %then %do;
@@ -7,8 +9,6 @@
     %abort cancel;
   %end;
 %mend;
-%require_file(&project_root/config.example.sas);
-%include "&project_root/config.example.sas";
 %let folder=&project_root/studies/NCT03095651;
 %let survival_dir=&project_root/studies/lung-cancer-survival;
 %put NOTE: Running clinical studies with &sysvlong;

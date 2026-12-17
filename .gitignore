@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.log
+/output/
+/studies/NCT03095651/study.json
+/studies/NCT03095651/current.csv
+/studies/lung-cancer-survival/veteran.csv
